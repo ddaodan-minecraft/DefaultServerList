@@ -92,7 +92,7 @@ public class ServerListMixin {
 	 * @author glowredman
 	 */
 	@Nullable
-	@Inject(at = @At("TAIL"), method = "get(Ljava/lang/String;)Lnet/minecraft/client/multiplayer/ServerData;")
+	@Inject(at = @At("TAIL"), method = "get(Ljava/lang/String;)Lnet/minecraft/client/multiplayer/ServerData;", cancellable = true)
 	private void getFromDSL(String ip, CallbackInfoReturnable<ServerData> ci) {
 		for(ServerData serverData : Config.SERVERS) {
 			if(serverData.ip.equals(ip)) {
