@@ -37,6 +37,11 @@ public class ServerListMixin {
      */
     @Inject(at = @At("TAIL"), method = "load()V")
     private void removeDuplicateServers(CallbackInfo ci) {
+        for (int i = 0; i < Config.SERVERS.size(); i++) {
+            ServerData serverData = Config.SERVERS.get(i);
+            Config.SERVERS.set(i, new ServerData(serverData.name, serverData.ip, serverData.isLan()));
+        }
+
     	serverList.removeIf(o -> {
             String s1 = ((ServerData) o)
                     .ip
@@ -94,13 +99,16 @@ public class ServerListMixin {
 	@Nullable
 	@Inject(at = @At("TAIL"), method = "get(Ljava/lang/String;)Lnet/minecraft/client/multiplayer/ServerData;", cancellable = true)
 	private void getFromDSL(String ip, CallbackInfoReturnable<ServerData> ci) {
+        if (ci.getReturnValue() != null) {
+            return;
+        }
+
 		for(ServerData serverData : Config.SERVERS) {
 			if(serverData.ip.equals(ip)) {
 				ci.setReturnValue(serverData);
 				return;
 			}
 		}
-		ci.setReturnValue(null);
 	}
 
     /**
